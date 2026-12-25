@@ -1,0 +1,18 @@
+stages: [validate, deploy, verify]
+variables:
+  DEPLOY_PATH: "/var/www/app-demo"
+validate:
+  stage: validate
+  script:
+    - test -f app/index.html
+    - bash -n scripts/deploy.sh scripts/rollback.sh scripts/healthcheck.sh
+deploy:
+  stage: deploy
+  only: [main]
+  script:
+    - bash scripts/deploy.sh
+verify:
+  stage: verify
+  only: [main]
+  script:
+    - bash scripts/healthcheck.sh "$APP_URL"
